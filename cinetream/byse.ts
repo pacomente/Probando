@@ -46,13 +46,32 @@ let dominio = { valor: '', fecha: 0 };
 async function dominioReproductor(): Promise<string> {
   const c = cfg();
   if (c.reproductor) return c.reproductor;
-  if (dominio.valor && Date.now() - dominio.fecha < 3600000) return dominio.valor;
+  // Si la última consulta falló, se vuelve a probar a los 5 minutos (así el catálogo no espera a Byse en cada pedido)
+  if (Date.now() - dominio.fecha < (dominio.valor ? 3600000 : 300000)) return dominio.valor || REPRODUCTOR_POR_DEFECTO;
+  dominio.fecha = Date.now();
+  if (!c.clave) return dominio.valor || REPRODUCTOR_POR_DEFECTO;
   try {
     const d = await api('get/domain');
     const nuevo = String(d.new_domain || d.result?.new_domain || '').trim();
     if (nuevo) dominio = { valor: nuevo.includes('//') ? nuevo.replace(/\/$/, '') : `https://${nuevo}`, fecha: Date.now() };
   } catch { /* se usa el último conocido */ }
-  return dominio.valor || 'https://byse.sx';
+  // Sin dato de la API, se usa el reproductor de Byse conocido (la página principal byse.sx puede no dejar insertarlo)
+  return dominio.valor || REPRODUCTOR_POR_DEFECTO;
+}
+const REPRODUCTOR_POR_DEFECTO = 'https://fpgvjbo5k8c8rd.org';
+
+/** Dominio vigente del reproductor de Byse (cambia cada tanto; se pregunta como mucho una vez por hora). */
+export const dominioActual = (): Promise<string> => dominioReproductor();
+
+/**
+ * Pasa un reproductor guardado al dominio vigente: Byse cambia de dominio y los viejos (o la página principal)
+ * muestran «access blocked on this domain». Mantiene los parámetros (logo, portada).
+ */
+export function alDominio(embed: string, codigo: string, dominioVigente: string): string {
+  try {
+    const u = new URL(embed);
+    return `${dominioVigente}/e/${codigo}${u.search}`;
+  } catch { return `${dominioVigente}/e/${codigo}`; }
 }
 
 /** Link del reproductor para insertar (el que se deja mostrar dentro de Cinetream). */

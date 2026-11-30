@@ -43,11 +43,6 @@ android {
             dimension = "dispositivo"
             buildConfigField("boolean", "TELE", "false")
         }
-        create("tele") {
-            dimension = "dispositivo"
-            applicationIdSuffix = ".tv"
-            buildConfigField("boolean", "TELE", "true")
-        }
     }
 
     signingConfigs {

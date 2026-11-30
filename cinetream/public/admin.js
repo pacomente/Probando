@@ -1075,7 +1075,10 @@ async function cargarBase() {
   $('#base-datos').innerHTML = `<div class="resumen">${[
     dato('Tamaño de la base', tamano(b.tamano)),
     ...Object.entries(b.tablas).filter(([t]) => NOMBRES[t]).map(([t, n]) => dato(NOMBRES[t], n.toLocaleString('es-AR'))),
-  ].join('')}</div>`;
+  ].join('')}</div>${b.postgres ? `<p class="nota">${b.postgres.activo && !b.postgres.ultimoError
+    ? `✓ Copia permanente en Postgres (${esc(b.postgres.servidor)}): todo se guarda ahí${b.postgres.pendientes ? ` · ${b.postgres.pendientes} cambios copiándose` : ''}.`
+    : `⚠ Postgres (${esc(b.postgres.servidor)}): ${esc(b.postgres.ultimoError || 'sin conexión')}. Se reintenta solo.`}</p>`
+    : '<p class="nota">Sin copia en Postgres: los datos quedan en el disco del servidor. En Render gratis (sin disco), cargá DATABASE_URL para que no se borren.</p>'}`;
   $('#restauracion-pendiente').hidden = !b.restauracionPendiente;
   $('#respaldos').innerHTML = b.respaldos.length ? b.respaldos.map((r) => `<li class="campana respaldo" data-nombre="${esc(r.nombre)}">
       <div class="fila-datos"><b>${esc(new Date(r.fecha).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }))}</b>

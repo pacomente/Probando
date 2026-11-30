@@ -20,7 +20,7 @@ o el dedo, y se puede instalar como app.
 | 📱 **Celular** | Cinco pestañas abajo, filas que se deslizan con el dedo, doble toque a los costados del video para saltar 10 s y botón «atrás» del teléfono. |
 | 💳 **Planes** | Gratis con publicidad, Plus y Plus anual. Cuenta propia, ingreso en la tele con un código desde el celular, cobro con Mercado Pago. |
 | 📢 **Publicidad** | Avisos antes de la película (se saltan a los pocos segundos) y banners en el inicio, con estadísticas por campaña. |
-| 📲 **Apps para Android** | APK para celular y para la tele (Android TV / Google TV): aparece en el inicio, se maneja con el control, encuentra sola el servidor en la wifi y trae una demostración adentro. |
+| 📲 **Apps para Android** | **App nativa para la tele** (Android TV / Google TV, con reproductor propio) y APK para el celular que encuentra solo el servidor en la wifi. |
 | 🎨 **Afiches propios** | Ilustraciones dibujadas por la app con los colores de cada película, con luz, viñeta y grano de película: no se usan imágenes con derechos de terceros. |
 
 ## Administrador: cómo agregar películas
@@ -236,14 +236,42 @@ avisos mostrados y clics, y cómo se reparten las cuentas entre los planes.
 
 ## Apps para Android (celular y tele)
 
-En `android/` está la app nativa. De un mismo código salen dos APK:
+En `android/` hay dos apps:
 
-| APK | Para | Detalles |
+| APK | Para | Cómo está hecha |
 |---|---|---|
-| `cinetream-celular.apk` | Celulares y tablets con Android 6 o más nuevo | Pantalla completa al ver películas, botón «atrás» del teléfono. |
-| `cinetream-tele.apk` | Android TV, Google TV, Chromecast con Google TV, TV Box | Aparece en el inicio de la tele con su banner, se maneja con el control remoto. |
+| `cinetream-tele.apk` | Android TV, Google TV, Chromecast con Google TV, TV Box | **App nativa** (módulo `android/tv`): Kotlin, Jetpack Compose for TV y reproductor Media3 (ExoPlayer). |
+| `cinetream-celular.apk` | Celulares y tablets con Android 6 o más nuevo | Abre la plataforma web del servidor (módulo `android/app`). |
 
-Se pueden instalar las dos en el mismo equipo. La app:
+### La app de la tele
+
+Está hecha para el control remoto, como las apps de las grandes plataformas:
+
+- **Ingreso con código:** la tele muestra un código de 6 letras; se escribe en el celular (`/activar.html`) y listo.
+- **Inicio:** portada grande que cambia según la película marcada y filas de Seguir viendo, Recién agregadas, Destacadas,
+  Plus y por género. Afiches con su portada o, si no tiene, con los colores de la película.
+- **Ficha:** datos, sinopsis, Reproducir / Seguir (con lo que falta) / Desde el principio y «Más como esta».
+  Los títulos Plus muestran el candado en el plan Gratis.
+- **Reproductor nativo** (ExoPlayer): MP4, HLS y videos de R2 con la sesión de la cuenta; adelantar y atrasar 10 s con
+  las flechas; recuerda por dónde ibas. Los videos de Byse y otros reproductores se abren adentro de la app.
+- **Publicidad** del plan Gratis antes de la película (imagen, texto o video, con «Saltar») y **límite de pantallas**:
+  si se pasó, muestra en qué equipos se está mirando y deja cortar uno.
+- **Buscar** y **Ajustes** (cuenta, cerrar sesión, borrar «Seguir viendo», versión).
+
+Usa el mismo servidor que la web (por defecto el de Render, en `android/gradle.properties`) y se instala **encima** de la
+app de tele anterior (mismo identificador y firma).
+
+Tiene pruebas de pantalla automáticas (Robolectric + Roborazzi, sin emulador) que entran con código, recorren inicio,
+búsqueda, ficha y ajustes, y prueban el límite de pantallas contra un servidor de Cinetream:
+
+```bash
+cd android
+./gradlew :tv:assembleRelease          # el APK queda en tv/build/outputs/apk/release/
+CINETREAM_PRUEBA_SERVIDOR=http://127.0.0.1:3500 CINETREAM_PRUEBA_SESION=<cookie> \
+CINETREAM_PRUEBA_CAPTURAS=capturas ./gradlew :tv:testDebugUnitTest
+```
+
+### La app del celular
 
 - Abre la plataforma del servidor de Cinetream. **La primera vez**, tocá **Buscar en mi wifi** y encuentra sola la PC
   donde corre Cinetream; también se puede escribir la dirección (por ejemplo `192.168.0.10:3500` o `cine.tudominio.com`).
@@ -260,8 +288,8 @@ Se pueden instalar las dos en el mismo equipo. La app:
 
   ```bash
   cd android
-  ./compilar.sh                              # la app pregunta o busca el servidor
-  ./compilar.sh https://cine.tudominio.com   # la app abre directo tu servidor
+  ./compilar.sh                              # usa el servidor de gradle.properties
+  ./compilar.sh https://cine.tudominio.com   # las apps abren directo tu servidor
   ```
 
   Los APK quedan en `descargas/` y se ofrecen desde **http://tu-PC:3500/descargar.html** (también hay un botón en Ajustes).
@@ -303,6 +331,23 @@ fila; el correo de las cuentas tiene un índice único. Al guardar solo se escri
   **Restaurar una copia** (se valida que sea de Cinetream y se aplica al reiniciar; antes se guarda la base actual).
 - Las copias incluyen las contraseñas cifradas: guardalas en un lugar seguro.
 
+### Copia permanente en Postgres (para Render gratis, sin disco)
+
+En un servidor sin disco (como el plan gratis de Render), cada reinicio borra la carpeta `datos/`. Para que **no se pierda
+ningún cliente**, cargá la variable `DATABASE_URL` con la dirección de una base Postgres y Cinetream guarda todo ahí:
+
+- **Al arrancar** baja todo de Postgres: cuentas, planes contratados, catálogo, publicidad, trámites, estadísticas y ajustes.
+- **Cada cambio** (alguien se registra, paga, cambia la contraseña, agregás una película…) se copia enseguida a Postgres,
+  en orden y con reintentos si Postgres no responde un momento.
+- **Las portadas y la publicidad** que subís también se guardan en Postgres. Los videos no: van en Byse o Cloudflare R2.
+- **Al apagarse** (Render reinicia en cada actualización) termina de copiar lo pendiente antes de salir.
+- Si Postgres está vacío y el servidor ya tenía datos, los sube solo. Restaurar una copia de seguridad también la pasa a Postgres.
+- En **Administrador → Ajustes → Base de datos** se ve si la copia en Postgres está funcionando.
+
+En Render: creá la base en **New → Postgres**, copiá su **Internal Database URL** y pegala en tu servicio →
+**Environment** → `DATABASE_URL`. El servicio tiene que tener **Build Command** `npm ci --omit=dev`.
+También sirve una base de [Neon](https://neon.tech) o [Supabase](https://supabase.com) (pegá su dirección de conexión).
+
 ## Cuentas: contraseña nueva
 
 - **«¿Olvidaste tu contraseña?»** en el ingreso manda un link por correo (vale 1 hora y sirve una vez). La respuesta es la misma
@@ -330,16 +375,19 @@ El repositorio trae `render.yaml`, que configura todo:
 
 1. Entrá a <https://render.com> y creá una cuenta (podés entrar con GitHub).
 2. **New → Blueprint**, elegí el repositorio `Probando` y la rama `main` (primero uní el PR a `main`).
-3. Render muestra el servicio **cinetream** con un disco de 10 GB. Cargá `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET`
-   si ya querés cobrar (si no, dejalos vacíos: queda en modo prueba). Tocá **Apply**.
+3. Render muestra el servicio **cinetream**. Cargá `DATABASE_URL` (ver «Copia permanente en Postgres») y, si ya querés
+   cobrar, `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` (si no, dejalos vacíos: queda en modo prueba). Tocá **Apply**.
 4. En unos minutos queda andando en una dirección como `https://cinetream.onrender.com`.
 5. La **contraseña del administrador** la inventa Render: está en el servicio → *Environment* → `ADMIN_CLAVE`.
    Entrá a `https://tu-servicio.onrender.com/admin.html` con esa contraseña.
 
 Cosas a saber:
 
-- **Costo:** plan Starter (unos USD 7 por mes) más el disco (unos USD 2,50 por mes por 10 GB). El plan gratis no sirve
-  porque no tiene disco: cada reinicio borraría cuentas, catálogo y películas.
+- **Costo:** el servicio puede ser gratis: los datos quedan en Postgres. La base Postgres gratis de Render vence a los 30 días
+  (después hay que pasarla a un plan pago); Neon y Supabase tienen planes gratis que no vencen. El plan gratis de Render
+  se duerme si nadie entra por un rato y tarda unos segundos en despertar; el Starter (unos USD 7 por mes) no.
+- **Sin disco no conviene guardar películas en el servidor** («Guardarla en Cinetream» o subirlas): se borran al reiniciar.
+  Usá Byse, Cloudflare R2 o links.
 - **Películas:** conviene agregarlas **por link** (Internet Archive, por ejemplo) con «Reproducir desde el link»:
   no ocupan el disco y se ven más fluidas. Subir películas enteras funciona, pero llena el disco rápido.
 - **La app de Android** abre directo `https://cinestream-fsji.onrender.com`, la dirección que está en
@@ -393,6 +441,7 @@ npm run verificar    # las dos cosas
 | `estadisticas.ts` | Reproducciones por película y estado de los links. |
 | `base.ts` | Base de datos SQLite: colecciones, documentos, migración de los .json viejos y copias. |
 | `respaldo.ts` | Copias de seguridad diarias, descarga y restauración. |
+| `espejo.ts` | Copia permanente en Postgres (`DATABASE_URL`): carga al arrancar, copia cada cambio y los archivos subidos. |
 | `legal.ts` · `correo.ts` | Datos legales, trámites (baja, arrepentimiento, eliminación) y correos de contraseña nueva. |
 | `public/legal.html` · `tramites.html` · `restablecer.html` | Términos y privacidad; botones de baja y arrepentimiento; contraseña nueva. |
 | `pantallas.ts` · `public/pantallas.js` | Límite de pantallas a la vez: pedir lugar, señal mientras se ve y cortar en otro equipo. |

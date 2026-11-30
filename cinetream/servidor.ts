@@ -16,7 +16,7 @@ import { cuentaDe, planEfectivo } from './cuentas.ts';
 import { CARPETA_PIEZAS } from './publicidad.ts';
 import { modoPrueba } from './pagos.ts';
 import { direccionPublica, esLocal, ipCliente } from './red.ts';
-import { conMarca } from './byse.ts';
+import { alDominio, conMarca, dominioActual } from './byse.ts';
 import { registrarVista } from './estadisticas.ts';
 import { programarRespaldos } from './respaldo.ts';
 
@@ -89,10 +89,12 @@ const server = http.createServer(async (req, res) => {
       // En el reproductor de Byse van el logo de Cinetream y la portada de la película
       const base = direccionPublica(req) || `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}`;
       const absoluta = (u: string | null) => (!u ? null : /^https?:\/\//.test(u) ? u : `${base}/${u}`);
+      const lista = publicadas();
+      const dominioByse = lista.some((p) => p.byse) ? await dominioActual() : '';
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEGURIDAD });
-      return res.end(JSON.stringify({ peliculas: publicadas().map(({ fuente, estado, videoOriginal, tamano, byse, ...p }) => (p.plus && !plus ? { ...p, video: null, embed: null, bloqueada: true }
+      return res.end(JSON.stringify({ peliculas: lista.map(({ fuente, estado, videoOriginal, tamano, byse, ...p }) => (p.plus && !plus ? { ...p, video: null, embed: null, bloqueada: true }
         : p.video?.startsWith('r2:') ? { ...p, video: `r2/${p.id}` }
-          : byse && p.embed ? { ...p, embed: conMarca(p.embed, { logo: `${base}/icono-512.png`, portada: absoluta(p.portada) }) } : p)) }));
+          : byse && p.embed ? { ...p, embed: conMarca(alDominio(p.embed, byse, dominioByse), { logo: `${base}/icono-512.png`, portada: absoluta(p.portada) }) } : p)) }));
     }
     // Cuenta, planes, pagos y publicidad
     // Videos en Cloudflare R2: se reenvía a un link firmado que vence solo (el bucket no es público)

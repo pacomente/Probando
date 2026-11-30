@@ -59,7 +59,7 @@ jobs:
             -Pcinetream.numero="${{ github.run_number }}"
           mkdir -p salida
           cp app/build/outputs/apk/celular/release/*.apk salida/cinetream-celular.apk
-          cp app/build/outputs/apk/tele/release/*.apk salida/cinetream-tele.apk
+          cp tv/build/outputs/apk/release/*.apk salida/cinetream-tele.apk
           ls -lh salida
 
       - uses: actions/upload-artifact@v4

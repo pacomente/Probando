@@ -1,30 +1,23 @@
 # Cinetream en Render: New → Blueprint → elegir este repositorio.
-# Usa el plan Starter con un disco de 10 GB: ahí quedan el catálogo, las cuentas, las portadas, los avisos y los videos subidos.
-# (El plan gratis de Render no tiene disco: cada reinicio borraría todo.)
+# Las cuentas, el catálogo, los ajustes, las portadas y la publicidad se guardan en Postgres (variable DATABASE_URL),
+# así no se borran aunque el servidor no tenga disco (plan gratis). Los videos van en Byse o Cloudflare R2.
 services:
   - type: web
     name: cinetream
     runtime: node
-    plan: starter
+    plan: free
     region: virginia
     rootDir: cinetream
-    buildCommand: echo "Cinetream no necesita instalar dependencias"
+    buildCommand: npm ci --omit=dev
     startCommand: node server.js
     healthCheckPath: /api/planes
     autoDeploy: true
-    disk:
-      name: cinetream-datos
-      mountPath: /var/data
-      sizeGB: 10
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: CARPETA_DATOS
-        value: /var/data/datos
-      - key: CARPETA_VIDEOS
-        value: /var/data/videos
-      - key: CARPETA_DESCARGAS
-        value: /var/data/descargas
+      # La base de datos permanente: «Internal Database URL» de tu Postgres de Render (o de Neon, Supabase…)
+      - key: DATABASE_URL
+        sync: false
       # El administrador se abre desde internet (https://tu-servicio.onrender.com/admin.html)
       - key: ADMIN_DESDE_RED
         value: "1"
