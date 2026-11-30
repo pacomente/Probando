@@ -2,9 +2,11 @@
 // Cada «colección» es una tabla (una fila por película, cuenta, campaña o trámite) y cada «documento» es un valor único
 // (planes, datos legales, estadísticas…). Al guardar solo se escriben las filas que cambiaron, en una transacción.
 // La primera vez importa sola los archivos .json que usaba Cinetream antes y los deja renombrados como .migrado.
+// Con DATABASE_URL, además queda todo copiado en Postgres (ver espejo.ts): sirve para servidores sin disco.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as espejo from './espejo.ts';
 
 // node:sqlite avisa que es «experimental» al cargarse: se silencia solo ese aviso
 const avisar = process.emitWarning;
@@ -18,7 +20,9 @@ mkdirSync(CARPETA_DATOS, { recursive: true });
 export const ARCHIVO_BASE = path.join(CARPETA_DATOS, 'cinetream.db');
 
 // Restaurar un respaldo: el administrador lo deja como cinetream.db.restaurar y se aplica al arrancar
+let seRestauro = false;
 if (existsSync(`${ARCHIVO_BASE}.restaurar`)) {
+  seRestauro = true;
   if (existsSync(ARCHIVO_BASE)) renameSync(ARCHIVO_BASE, `${ARCHIVO_BASE}.antes-de-restaurar-${Date.now()}`);
   for (const extra of ['-wal', '-shm']) if (existsSync(ARCHIVO_BASE + extra)) rmSync(ARCHIVO_BASE + extra);
   renameSync(`${ARCHIVO_BASE}.restaurar`, ARCHIVO_BASE);
@@ -32,6 +36,14 @@ db.exec(`
   PRAGMA busy_timeout = 5000;
   CREATE TABLE IF NOT EXISTS documentos (nombre TEXT PRIMARY KEY, datos TEXT NOT NULL, actualizado INTEGER NOT NULL);
 `);
+
+// Postgres (DATABASE_URL): antes de leer nada, la SQLite se pone igual a lo guardado en Postgres
+if (espejo.URL_POSTGRES) {
+  await espejo.conectar();
+  await espejo.sincronizarAlArrancar(db, { subir: seRestauro }); // un respaldo restaurado pasa a ser lo vigente
+  await espejo.empezarArchivos(CARPETA_DATOS);
+  console.log('   Base de datos: copia permanente en Postgres activada');
+}
 
 const NOMBRE = /^[a-z_]+$/;
 function enTransaccion<T>(fn: () => T): T {
@@ -80,16 +92,18 @@ export function coleccion<T extends { id: string }>(nombre: string, { indices = 
   function guardar(lista: T[]) {
     const ahora = Date.now();
     const presentes = new Set<string>();
+    const cambios: (() => void)[] = []; // copias a Postgres: solo si la transacción se confirma
     enTransaccion(() => {
       lista.forEach((item, i) => {
         const id = String(item.id);
         presentes.add(id);
         const json = JSON.stringify(item);
         const clave = `${i}|${json}`;
-        if (guardado.get(id) !== clave) { insertar.run(id, i, json, ahora); guardado.set(id, clave); }
+        if (guardado.get(id) !== clave) { insertar.run(id, i, json, ahora); guardado.set(id, clave); cambios.push(() => espejo.fila(nombre, id, i, json, ahora)); }
       });
-      for (const id of [...guardado.keys()]) if (!presentes.has(id)) { borrar.run(id); guardado.delete(id); }
+      for (const id of [...guardado.keys()]) if (!presentes.has(id)) { borrar.run(id); guardado.delete(id); cambios.push(() => espejo.borrarFila(nombre, id)); }
     });
+    for (const c of cambios) c();
   }
 
   type Fila = { id: string; orden: number; datos: string };
@@ -111,8 +125,13 @@ export interface Documento<T> { leer: () => T; guardar: (nuevo: T) => void }
 
 export function documento<T>(nombre: string, { migrarDe, inicial }: { migrarDe?: { archivo: string; extraer?: (json: any) => T }; inicial?: () => T } = {}): Documento<T> {
   const fila = db.prepare('SELECT datos FROM documentos WHERE nombre = ?').get(nombre) as { datos: string } | undefined;
-  const escribir = (valor: T) => db.prepare(`INSERT INTO documentos (nombre, datos, actualizado) VALUES (?, ?, ?)
-    ON CONFLICT(nombre) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado`).run(nombre, JSON.stringify(valor), Date.now());
+  const escribir = (valor: T) => {
+    const json = JSON.stringify(valor);
+    const ahora = Date.now();
+    db.prepare(`INSERT INTO documentos (nombre, datos, actualizado) VALUES (?, ?, ?)
+      ON CONFLICT(nombre) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado`).run(nombre, json, ahora);
+    espejo.documento(nombre, json, ahora);
+  };
   let valor: T;
   if (fila) valor = JSON.parse(fila.datos) as T;
   else {

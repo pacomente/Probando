@@ -28,6 +28,7 @@ import { crearRestablecimiento } from './cuentas.ts';
 import { correoConfigurado } from './correo.ts';
 import { datosLegales, guardarLegales, legalCompleto, listaTramites, resolverTramite } from './legal.ts';
 import { ARCHIVO_BASE, resumenBase } from './base.ts';
+import { estadoEspejo } from './espejo.ts';
 import {
   borrarRespaldo, hacerRespaldo, listaRespaldos, prepararRestauracion, restauracionPendiente, rutaRespaldo,
 } from './respaldo.ts';
@@ -286,7 +287,7 @@ export async function rutasAdmin(req, res, url) {
     // ---------- Base de datos y copias de seguridad ----------
     if (ruta === '/base') {
       const tam = (await stat(ARCHIVO_BASE).catch(() => ({ size: 0 }))).size;
-      return json(res, 200, { tablas: resumenBase(), tamano: tam, respaldos: listaRespaldos(), restauracionPendiente: restauracionPendiente() });
+      return json(res, 200, { tablas: resumenBase(), tamano: tam, respaldos: listaRespaldos(), restauracionPendiente: restauracionPendiente(), postgres: estadoEspejo() });
     }
     if (ruta === '/respaldos' && req.method === 'POST') return json(res, 200, { respaldo: hacerRespaldo({ manual: true }) });
     if (ruta === '/respaldos/restaurar' && req.method === 'POST') {
