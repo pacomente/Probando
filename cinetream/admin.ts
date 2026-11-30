@@ -29,6 +29,9 @@ import { correoConfigurado } from './correo.ts';
 import { datosLegales, guardarLegales, legalCompleto, listaTramites, resolverTramite } from './legal.ts';
 import { ARCHIVO_BASE, resumenBase } from './base.ts';
 import { estadoEspejo } from './espejo.ts';
+
+/** En Render sin Postgres ni disco, cada reinicio (o cuando se duerme) borra todo lo cargado. */
+const datosSeBorran = () => Boolean(process.env.RENDER && !process.env.DATABASE_URL && !process.env.CARPETA_DATOS);
 import {
   borrarRespaldo, hacerRespaldo, listaRespaldos, prepararRestauracion, restauracionPendiente, rutaRespaldo,
 } from './respaldo.ts';
@@ -287,7 +290,7 @@ export async function rutasAdmin(req, res, url) {
     // ---------- Base de datos y copias de seguridad ----------
     if (ruta === '/base') {
       const tam = (await stat(ARCHIVO_BASE).catch(() => ({ size: 0 }))).size;
-      return json(res, 200, { tablas: resumenBase(), tamano: tam, respaldos: listaRespaldos(), restauracionPendiente: restauracionPendiente(), postgres: estadoEspejo() });
+      return json(res, 200, { tablas: resumenBase(), tamano: tam, respaldos: listaRespaldos(), restauracionPendiente: restauracionPendiente(), postgres: estadoEspejo(), sinGuardar: datosSeBorran() });
     }
     if (ruta === '/respaldos' && req.method === 'POST') return json(res, 200, { respaldo: hacerRespaldo({ manual: true }) });
     if (ruta === '/respaldos/restaurar' && req.method === 'POST') {

@@ -48,6 +48,14 @@
       <button role="tab" data-seccion="ajustes">Ajustes</button>
     </nav>
 
+    <div class="aviso-prueba" id="aviso-se-borra" hidden>
+      <b>⚠ Lo que cargues se va a borrar:</b> este servidor no tiene base de datos permanente. En Render, cada vez que se
+      reinicia o se duerme se pierden las películas, las cuentas y los ajustes. Solución: en Render → tu servicio →
+      <b>Environment</b>, agregá <code>DATABASE_URL</code> con la «Internal Database URL» de tu Postgres, y en
+      <b>Settings → Build Command</b> poné <code>npm ci --omit=dev</code>.
+    </div>
+    <div class="aviso-prueba" id="aviso-postgres" hidden></div>
+
     <!-- Resumen del negocio -->
     <div class="seccion" id="seccion-negocio">
       <div class="aviso-prueba" id="negocio-prueba" hidden>

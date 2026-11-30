@@ -191,6 +191,9 @@ server.listen(PORT, HOST, () => {
     ? '   Pagos: MODO PRUEBA (no se cobra). Para cobrar, configurá MP_ACCESS_TOKEN de Mercado Pago.'
     : '   Pagos: Mercado Pago activo.');
   console.log(r2Configurado() ? `   Videos: Cloudflare R2 (bucket ${process.env.R2_BUCKET})` : '   Videos: en el disco o desde links (Cloudflare R2 sin configurar).');
+  if (process.env.RENDER && !process.env.DATABASE_URL && !process.env.CARPETA_DATOS) {
+    console.warn('   ⚠ SIN BASE PERMANENTE: falta DATABASE_URL. Todo lo que se cargue se borra cuando Render reinicie el servicio.');
+  }
   if (process.env.RENDER_EXTERNAL_URL) {
     console.log(`   En internet: ${process.env.RENDER_EXTERNAL_URL} (administrador: ${process.env.RENDER_EXTERNAL_URL}/admin.html)`);
     return;
