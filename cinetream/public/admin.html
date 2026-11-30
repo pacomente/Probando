@@ -80,7 +80,7 @@
       <div class="pestanas-admin" role="tablist">
         <button role="tab" class="activa" data-pestana="link" aria-selected="true">Agregar con un link</button>
         <button role="tab" data-pestana="archivo" aria-selected="false">Subir un archivo</button>
-        <button role="tab" data-pestana="streamhg" aria-selected="false">Desde StreamHG</button>
+        <button role="tab" data-pestana="byse" aria-selected="false">Desde Byse</button>
       </div>
 
       <div class="pestana-cuerpo" id="pestana-link">
@@ -111,31 +111,31 @@
         </form>
       </div>
 
-      <div class="pestana-cuerpo" id="pestana-streamhg" hidden>
-        <div id="shg-sin-conectar" hidden>
-          <p class="nota">Conectá tu cuenta de StreamHG para ver acá tus videos y agregarlos al catálogo con un clic.
-            Se configura una sola vez en <b>Ajustes → StreamHG</b>.</p>
+      <div class="pestana-cuerpo" id="pestana-byse" hidden>
+        <div id="byse-sin-conectar" hidden>
+          <p class="nota">Conectá tu cuenta de Byse para ver acá tus videos y agregarlos al catálogo con un clic.
+            Se configura una sola vez en <b>Ajustes → Byse</b>.</p>
         </div>
-        <div id="shg-conectado" hidden>
-          <p class="nota">Tus videos de StreamHG. Al agregarlos se ven dentro de Cinetream con el reproductor de StreamHG: no ocupan lugar en tu servidor.</p>
-          <form class="buscar-link" id="shg-buscar">
-            <input type="search" id="shg-texto" placeholder="Buscar en tus videos de StreamHG" aria-label="Buscar en StreamHG">
+        <div id="byse-conectado" hidden>
+          <p class="nota">Tus videos de Byse. Al agregarlos se ven dentro de Cinetream con el reproductor de Byse: no ocupan lugar en tu servidor.</p>
+          <form class="buscar-link" id="byse-buscar">
+            <input type="search" id="byse-texto" placeholder="Buscar en tus videos de Byse" aria-label="Buscar en Byse">
             <button class="btn">Buscar</button>
           </form>
-          <ul class="shg-lista" id="shg-lista"></ul>
-          <div class="shg-paginas" id="shg-paginas"></div>
-          <details class="shg-subir">
-            <summary>Subir un video a StreamHG desde un link</summary>
-            <p class="nota">StreamHG baja el video directo a tu cuenta (no pasa por Cinetream). Cuando termine de procesarlo aparece en la lista de arriba.</p>
-            <form class="buscar-link" id="shg-subir">
-              <input type="url" id="shg-url" placeholder="https://… (link directo al archivo de video)" aria-label="Link del video para subir a StreamHG" required>
-              <button class="btn principal">Subir a StreamHG</button>
+          <ul class="byse-lista" id="byse-lista"></ul>
+          <div class="byse-paginas" id="byse-paginas"></div>
+          <details class="byse-subir">
+            <summary>Subir un video a Byse desde un link</summary>
+            <p class="nota">Byse baja el video directo a tu cuenta (no pasa por Cinetream). Cuando termine de procesarlo aparece en la lista de arriba.</p>
+            <form class="buscar-link" id="byse-subir">
+              <input type="url" id="byse-url" placeholder="https://… (link directo al archivo de video)" aria-label="Link del video para subir a Byse" required>
+              <button class="btn principal">Subir a Byse</button>
             </form>
-            <p class="error" id="shg-subir-error" role="alert"></p>
-            <ul class="shg-subidas" id="shg-subidas"></ul>
+            <p class="error" id="byse-subir-error" role="alert"></p>
+            <ul class="byse-subidas" id="byse-subidas"></ul>
           </details>
         </div>
-        <p class="error" id="shg-error" role="alert"></p>
+        <p class="error" id="byse-error" role="alert"></p>
       </div>
 
       <div class="pestana-cuerpo" id="pestana-archivo" hidden>
@@ -265,18 +265,18 @@
         </details>
       </section>
       <section class="tarjeta-panel">
-        <div class="panel-titulo"><h2>StreamHG</h2><span class="estado" id="shg-estado"></span></div>
-        <p class="nota">Con tu cuenta de StreamHG conectada, en Catálogo aparece la pestaña «Desde StreamHG» con todos tus videos para
-          agregarlos con un clic, con título, duración y miniatura. Las películas se ven con el reproductor de StreamHG dentro de
-          Cinetream. «Revisar links» avisa si StreamHG borró alguno.</p>
-        <div id="shg-datos"></div>
-        <details class="pasos-r2" id="shg-pasos">
-          <summary>Cómo conectar StreamHG</summary>
+        <div class="panel-titulo"><h2>Byse</h2><span class="estado" id="byse-estado"></span></div>
+        <p class="nota">Con tu cuenta de Byse conectada, en Catálogo aparece la pestaña «Desde Byse» con todos tus videos para
+          agregarlos con un clic, con título, duración y miniatura. Las películas se ven con el reproductor de Byse dentro de
+          Cinetream. «Revisar links» avisa si Byse borró alguno.</p>
+        <div id="byse-datos"></div>
+        <details class="pasos-r2" id="byse-pasos">
+          <summary>Cómo conectar Byse</summary>
           <ol class="pasos-pago">
-            <li>Entrá a tu cuenta de <b>StreamHG</b> y buscá tu <b>API key</b> (en la sección de la cuenta o de la API).</li>
-            <li>En Render, en tu servicio → <b>Environment</b>, agregá <code>STREAMHG_CLAVE</code> con esa API key. Guardá: Render reinicia solo.</li>
+            <li>Entrá a tu cuenta de <b>Byse</b> y copiá tu <b>API key</b> (en tu panel, sección API).</li>
+            <li>En Render, en tu servicio → <b>Environment</b>, agregá <code>BYSE_CLAVE</code> con esa API key. Guardá: Render reinicia solo.</li>
             <li>Volvé acá: tiene que decir «Conectado» con tu usuario.</li>
-            <li>Opcional: si tus videos se ven con otra dirección de reproductor, agregá <code>STREAMHG_REPRODUCTOR</code> con esa dirección (por ejemplo <code>https://reproductor.com</code>).</li>
+            <li>La dirección del reproductor la pide Cinetream sola a Byse. Solo si querés forzar otra, agregá <code>BYSE_REPRODUCTOR</code>.</li>
           </ol>
         </details>
       </section>

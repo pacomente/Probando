@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { carpetaTemporal } from './preparar.ts';
 
 carpetaTemporal();
-delete process.env.STREAMHG_CLAVE;
+delete process.env.BYSE_CLAVE;
+process.env.BYSE_API = 'http://127.0.0.1:9'; // sin red: la API de Byse no responde
 const { analizar } = await import('../importar.ts');
 
 test('YouTube se ve con su reproductor oficial (y respeta el minuto)', async () => {
@@ -20,10 +21,12 @@ test('Vimeo, Dailymotion y Google Drive', async () => {
   assert.match((await analizar('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view')).embed!, /\/preview$/);
 });
 
-test('StreamHG usa el reproductor para insertar', async () => {
-  const r = await analizar('https://streamhg.com/faro2026abcd');
-  assert.equal(r.streamhg, 'faro2026abcd');
-  assert.match(r.embed!, /\/e\/faro2026abcd$/);
+test('Byse (y los links de Filemoon) usan el reproductor para insertar', async () => {
+  for (const link of ['https://byse.sx/e/faro2026abcd', 'https://filemoon.sx/d/faro2026abcd/pelicula.mp4', 'https://byse.sx/faro2026abcd']) {
+    const r = await analizar(link);
+    assert.equal(r.byse, 'faro2026abcd', link);
+    assert.match(r.embed!, /\/e\/faro2026abcd/);
+  }
 });
 
 test('las plataformas pagas y los links inválidos se rechazan', async () => {

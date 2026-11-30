@@ -231,18 +231,18 @@ body.admin { font-size: 15px; min-height: 100vh; }
 #r2-datos .resumen { margin: 0.4rem 0 0.8rem; }
 .origen-embed::before { background: #c084fc; }
 
-/* ---------- Desde StreamHG ---------- */
-.shg-lista { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
-.shg-video { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.5rem; border-radius: 0.7rem; background: var(--fondo); border: 1px solid var(--linea); }
-.shg-mini { position: relative; aspect-ratio: 16 / 9; border-radius: 0.4rem; overflow: hidden; background: #000; }
-.shg-mini img { width: 100%; height: 100%; object-fit: cover; }
-.shg-mini span { position: absolute; right: 0.3rem; bottom: 0.3rem; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: 0.25rem; background: #000c; }
-.shg-paginas { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.8rem; }
-.shg-subir { margin-top: 1.2rem; }
-.shg-subir summary { cursor: pointer; font-weight: 600; }
-.shg-subidas { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.85rem; }
-.shg-subidas li > span { display: block; color: var(--suave); overflow-wrap: anywhere; }
-@media (max-width: 760px) { .shg-video { grid-template-columns: 6rem minmax(0, 1fr); } .shg-video > :last-child { grid-column: 1 / -1; } }
+/* ---------- Desde Byse ---------- */
+.byse-lista { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.byse-video { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.5rem; border-radius: 0.7rem; background: var(--fondo); border: 1px solid var(--linea); }
+.byse-mini { position: relative; aspect-ratio: 16 / 9; border-radius: 0.4rem; overflow: hidden; background: #000; }
+.byse-mini img { width: 100%; height: 100%; object-fit: cover; }
+.byse-mini span { position: absolute; right: 0.3rem; bottom: 0.3rem; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: 0.25rem; background: #000c; }
+.byse-paginas { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.8rem; }
+.byse-subir { margin-top: 1.2rem; }
+.byse-subir summary { cursor: pointer; font-weight: 600; }
+.byse-subidas { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.85rem; }
+.byse-subidas li > span { display: block; color: var(--suave); overflow-wrap: anywhere; }
+@media (max-width: 760px) { .byse-video { grid-template-columns: 6rem minmax(0, 1fr); } .byse-video > :last-child { grid-column: 1 / -1; } }
 .tabla-admin .viendo { color: #3ddc97; }
 .link-clave { margin-top: 1rem; display: grid; gap: 0.6rem; padding: 1rem; border-radius: 0.7rem; background: #3ddc971a; border: 1px solid #3ddc9755; }
 .respaldo { grid-template-columns: minmax(0, 1fr) auto; }

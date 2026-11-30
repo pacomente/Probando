@@ -19,10 +19,10 @@ export interface Pelicula {
   sinopsis: string;
   /** «videos/archivo.mp4» (disco), «r2:clave» (Cloudflare R2) o un link https al archivo */
   video: string | null;
-  /** Reproductor de otro sitio (YouTube, Vimeo, StreamHG…) */
+  /** Reproductor de otro sitio (YouTube, Vimeo, Byse…) */
   embed: string | null;
-  /** Código del video en la cuenta de StreamHG */
-  streamhg: string | null;
+  /** Código del video en la cuenta de Byse */
+  byse: string | null;
   portada: string | null;
   colores: [string, string];
   motivo: string;
@@ -110,7 +110,7 @@ export interface InfoImportada {
   tipo: 'archive' | 'directo' | 'pagina' | 'embed';
   video?: string;
   embed?: string;
-  streamhg?: string;
+  byse?: string;
   sitio?: string;
   paginaEntera?: boolean;
   fuente?: string;

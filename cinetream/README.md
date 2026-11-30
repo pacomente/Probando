@@ -77,21 +77,21 @@ Así **no se pagan almacenamiento ni tráfico**: el video lo sirve el otro sitio
 de derechos sigue siendo obligatoria. En la tele, «Volver» o el botón atrás cierran el reproductor; con la flecha abajo
 el control pasa al reproductor del sitio (pausa, adelantar).
 
-### Tu cuenta de StreamHG
+### Tu cuenta de Byse
 
-Si subís tus videos a StreamHG, Cinetream se conecta con tu cuenta por su API:
+Si subís tus videos a **Byse** (antes Filemoon), Cinetream se conecta con tu cuenta por su API (`https://api.byse.sx`):
 
-- **Catálogo → Desde StreamHG:** lista todos tus videos (con miniatura, duración y vistas), con buscador. **Agregar** abre la
-  ficha ya completa (título, duración, portada) para revisarla y publicarla.
-- **Subir un video a StreamHG desde un link:** StreamHG lo baja directo a tu cuenta y se ve el avance.
-- **Links de StreamHG** pegados en «Agregar con un link» (de la página del video o del reproductor `/e/…`) también funcionan.
-- Las películas se ven con el **reproductor para insertar** de StreamHG (`/e/código`), que es el que se deja mostrar dentro de
-  otro sitio. (La página común de StreamHG lo prohíbe: por eso un link común no se reproducía.)
-- «Revisar links» le pregunta a StreamHG si cada video sigue disponible.
+- **Catálogo → Desde Byse:** lista tus videos (miniatura, duración y vistas) con buscador. **Agregar** abre la ficha ya completa
+  (título, duración y la imagen grande del video como portada) para revisarla y publicarla.
+- **Subir un video a Byse desde un link:** Byse lo baja directo a tu cuenta y se ve el avance.
+- **Links de Byse o Filemoon** pegados en «Agregar con un link» (`/e/…`, `/d/…` o el código) también funcionan.
+- Las películas se ven con el **reproductor para insertar** de Byse. Su dirección se la pide Cinetream a la API (y la actualiza sola si cambia).
+- El reproductor lleva **el logo de Cinetream** y **la portada** de la película.
+- **Seguir viendo:** el reproductor de Byse avisa por dónde va el espectador, así que estas películas aparecen en «Seguir viendo».
+- «Revisar links» le pregunta a Byse si cada video sigue disponible.
 
-**Conectarla:** en StreamHG copiá tu **API key**; en Render → **Environment** agregá `STREAMHG_CLAVE` con esa clave
-(y, si tus videos usan otra dirección de reproductor, `STREAMHG_REPRODUCTOR`). En el administrador, **Ajustes → StreamHG**
-tiene que decir «Conectado». La clave queda solo en el servidor: nunca llega al navegador.
+**Conectarla:** copiá tu **API key** de Byse y en Render → **Environment** agregá `BYSE_CLAVE`. En el administrador,
+**Ajustes → Byse** tiene que decir «Conectado». La clave queda solo en el servidor.
 
 ### ¿Dónde queda guardada cada película?
 
@@ -396,7 +396,7 @@ npm run verificar    # las dos cosas
 | `legal.ts` · `correo.ts` | Datos legales, trámites (baja, arrepentimiento, eliminación) y correos de contraseña nueva. |
 | `public/legal.html` · `tramites.html` · `restablecer.html` | Términos y privacidad; botones de baja y arrepentimiento; contraseña nueva. |
 | `pantallas.ts` · `public/pantallas.js` | Límite de pantallas a la vez: pedir lugar, señal mientras se ve y cortar en otro equipo. |
-| `streamhg.ts` | Tu cuenta de StreamHG: lista de videos, datos, subida por link y reproductor para insertar. |
+| `byse.ts` | Tu cuenta de Byse: lista de videos, datos, subida por link, reproductor para insertar con tu logo. |
 | `r2.ts` | Videos en Cloudflare R2: firma de pedidos (compatible con S3), subidas por partes y links firmados. |
 | `red.ts` | IP del visitante y pedidos locales, también detrás del proxy de Render. |
 | `../render.yaml` | Configuración para publicar en Render. |

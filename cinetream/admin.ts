@@ -20,9 +20,9 @@ import {
   borrarObjeto, espacioUsado, ErrorR2, linkSubida, permitirSubidasDesde, probarConexion, r2Bucket, r2Configurado, subirFlujo,
 } from './r2.ts';
 import {
-  archivos as archivosStreamHG, cuenta as cuentaStreamHG, datosParaImportar, ErrorStreamHG, revisarStreamHG,
-  streamhgConfigurado, subidasPendientes, subirPorLink,
-} from './streamhg.ts';
+  archivos as archivosByse, byseConfigurado, cuenta as cuentaByse, datosParaImportar, ErrorByse, revisarByse,
+  subidasPendientes, subirPorLink,
+} from './byse.ts';
 import { resumenPantallas } from './pantallas.ts';
 import { crearRestablecimiento } from './cuentas.ts';
 import { correoConfigurado } from './correo.ts';
@@ -310,32 +310,32 @@ export async function rutasAdmin(req, res, url) {
     }
     if (mrs && req.method === 'DELETE') return json(res, 200, { ok: borrarRespaldo(mrs[1]) });
 
-    // ---------- StreamHG (tu cuenta) ----------
-    if (ruta.startsWith('/streamhg')) {
+    // ---------- Byse (tu cuenta) ----------
+    if (ruta.startsWith('/byse')) {
       try {
-        if (ruta === '/streamhg') {
-          if (!streamhgConfigurado()) return json(res, 200, { configurado: false });
-          return json(res, 200, { configurado: true, ...(await cuentaStreamHG()) });
+        if (ruta === '/byse') {
+          if (!byseConfigurado()) return json(res, 200, { configurado: false });
+          return json(res, 200, { configurado: true, ...(await cuentaByse()) });
         }
-        if (!streamhgConfigurado()) return json(res, 400, { error: 'Conectá tu cuenta de StreamHG en Ajustes (variable STREAMHG_CLAVE).' });
-        if (ruta === '/streamhg/archivos') {
-          const r = await archivosStreamHG({ pagina: Number(url.searchParams.get('pagina')) || 1, titulo: url.searchParams.get('titulo') || '' });
+        if (!byseConfigurado()) return json(res, 400, { error: 'Conectá tu cuenta de Byse en Ajustes (variable BYSE_CLAVE).' });
+        if (ruta === '/byse/archivos') {
+          const r = await archivosByse({ pagina: Number(url.searchParams.get('pagina')) || 1, titulo: url.searchParams.get('titulo') || '' });
           // Se marca cuáles ya están en el catálogo
-          const enCatalogo = new Set(todas().map((p) => p.streamhg).filter(Boolean));
+          const enCatalogo = new Set(todas().map((p) => p.byse).filter(Boolean));
           return json(res, 200, { ...r, archivos: r.archivos.map((f) => ({ ...f, enCatalogo: enCatalogo.has(f.codigo) })) });
         }
-        if (ruta === '/streamhg/preparar' && req.method === 'POST') {
+        if (ruta === '/byse/preparar' && req.method === 'POST') {
           const { codigo } = await leerJSON(req);
           return json(res, 200, await datosParaImportar(String(codigo || '')));
         }
-        if (ruta === '/streamhg/subir' && req.method === 'POST') {
+        if (ruta === '/byse/subir' && req.method === 'POST') {
           const { url: link } = await leerJSON(req);
           if (!/^https?:\/\//i.test(String(link || ''))) return json(res, 400, { error: 'Pegá un link que empiece con http:// o https://' });
           return json(res, 200, await subirPorLink(String(link)));
         }
-        if (ruta === '/streamhg/subidas') return json(res, 200, { subidas: await subidasPendientes() });
+        if (ruta === '/byse/subidas') return json(res, 200, { subidas: await subidasPendientes() });
       } catch (e) {
-        if (e instanceof ErrorStreamHG) return json(res, 502, { error: e.message });
+        if (e instanceof ErrorByse) return json(res, 502, { error: e.message });
         throw e;
       }
     }
@@ -366,7 +366,7 @@ export async function rutasAdmin(req, res, url) {
       const resultados: Record<string, { ok: boolean; detalle: string }> = {};
       for (let i = 0; i < conLink.length; i += 4) {
         await Promise.all(conLink.slice(i, i + 4).map(async (p) => {
-          const r = p.streamhg && streamhgConfigurado() ? await revisarStreamHG(p.streamhg)
+          const r = p.byse && byseConfigurado() ? await revisarByse(p.byse)
             : p.embed ? await revisarReproductor(p.embed) : await revisarEnlace(p.video ?? '');
           guardarEnlace(p.id, r);
           resultados[p.id] = r;
@@ -422,7 +422,7 @@ export async function rutasAdmin(req, res, url) {
       if (!info?.video && !info?.embed) return json(res, 400, { error: 'Primero buscá el link.' });
       if (info.embed) {
         // Con el reproductor del otro sitio no se descarga nada: solo la portada
-        const p = agregarPelicula({ ...datos, video: null, embed: info.embed, streamhg: info.streamhg, fuente: info.fuente || info.embed, estado: 'descargando' });
+        const p = agregarPelicula({ ...datos, video: null, embed: info.embed, byse: info.byse, fuente: info.fuente || info.embed, estado: 'descargando' });
         importar(p, { ...info, video: null, publicar: Boolean(datos?.publicar) }, 'link');
         return json(res, 200, { pelicula: p });
       }
