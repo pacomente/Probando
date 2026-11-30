@@ -448,6 +448,9 @@ export function abrirReproductorExterno(contenedor, pelicula, { alSalir, alGuard
     if (Math.abs(t - ultimo.t) >= 5 || t >= d - 1) { ultimo = { t, d }; alGuardar?.(t, d); }
   };
   window.addEventListener('message', alMensaje);
+  // Byse abre ventanas y redirecciones de publicidad (mucha para adultos). El marco «sandbox» deja correr el
+  // reproductor pero no le permite abrir ventanas nuevas ni cambiar de página a Cinetream.
+  if (pelicula.sinVentanas) marco.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-presentation');
   marco.src = pelicula.embed;
 
   // La barra de arriba se esconde sola; vuelve al mover el mouse o tocar arriba

@@ -7,6 +7,7 @@ import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -207,19 +208,26 @@ class ReproductorActivity : ComponentActivity() {
                 settings.domStorageEnabled = true
                 settings.mediaPlaybackRequiresUserGesture = false
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                // La publicidad de algunos reproductores abre ventanas o cambia de página: en la tele no se deja.
+                settings.javaScriptCanOpenWindowsAutomatically = false
+                settings.setSupportMultipleWindows(true) // así window.open no reemplaza al reproductor (y no se crea ninguna)
                 webChromeClient = WebChromeClient()
-                webViewClient = WebViewClient()
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                        request.isForMainFrame // la página propia ya está cargada: cualquier salto es publicidad
+                }
                 // El reproductor de Byse avisa por dónde va: así la película queda en «Seguir viendo»
                 addJavascriptInterface(object {
                     @JavascriptInterface fun progreso(segundos: Double, duracion: Double) {
                         if (duracion > 0) this@ReproductorActivity.progreso.guardar(idPelicula, segundos.toLong(), duracion.toLong())
                     }
                 }, "Cinetream")
+                val sandbox = if (intent.getBooleanExtra("sinVentanas", false)) " sandbox=\"allow-same-origin allow-scripts allow-presentation\"" else ""
                 // Se carga dentro de una página propia (con la dirección del servidor) para que el sitio sepa desde dónde se ve
                 val html = """
                     <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
                     <style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}</style></head>
-                    <body><iframe id="r" src="${embed.replace("\"", "&quot;")}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    <body><iframe id="r" src="${embed.replace("\"", "&quot;")}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"$sandbox></iframe>
                     <script>
                       const marco = document.getElementById('r');
                       addEventListener('message', (e) => {
