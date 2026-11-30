@@ -13,4 +13,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Cinetream"
-include(":app")
+// app: celular (muestra la plataforma web) · tv: app nativa para Android TV / Google TV (Kotlin + Compose)
+include(":app", ":tv")

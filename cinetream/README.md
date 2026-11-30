@@ -20,7 +20,7 @@ o el dedo, y se puede instalar como app.
 | 📱 **Celular** | Cinco pestañas abajo, filas que se deslizan con el dedo, doble toque a los costados del video para saltar 10 s y botón «atrás» del teléfono. |
 | 💳 **Planes** | Gratis con publicidad, Plus y Plus anual. Cuenta propia, ingreso en la tele con un código desde el celular, cobro con Mercado Pago. |
 | 📢 **Publicidad** | Avisos antes de la película (se saltan a los pocos segundos) y banners en el inicio, con estadísticas por campaña. |
-| 📲 **Apps para Android** | APK para celular y para la tele (Android TV / Google TV): aparece en el inicio, se maneja con el control, encuentra sola el servidor en la wifi y trae una demostración adentro. |
+| 📲 **Apps para Android** | **App nativa para la tele** (Android TV / Google TV, con reproductor propio) y APK para el celular que encuentra solo el servidor en la wifi. |
 | 🎨 **Afiches propios** | Ilustraciones dibujadas por la app con los colores de cada película, con luz, viñeta y grano de película: no se usan imágenes con derechos de terceros. |
 
 ## Administrador: cómo agregar películas
@@ -236,14 +236,42 @@ avisos mostrados y clics, y cómo se reparten las cuentas entre los planes.
 
 ## Apps para Android (celular y tele)
 
-En `android/` está la app nativa. De un mismo código salen dos APK:
+En `android/` hay dos apps:
 
-| APK | Para | Detalles |
+| APK | Para | Cómo está hecha |
 |---|---|---|
-| `cinetream-celular.apk` | Celulares y tablets con Android 6 o más nuevo | Pantalla completa al ver películas, botón «atrás» del teléfono. |
-| `cinetream-tele.apk` | Android TV, Google TV, Chromecast con Google TV, TV Box | Aparece en el inicio de la tele con su banner, se maneja con el control remoto. |
+| `cinetream-tele.apk` | Android TV, Google TV, Chromecast con Google TV, TV Box | **App nativa** (módulo `android/tv`): Kotlin, Jetpack Compose for TV y reproductor Media3 (ExoPlayer). |
+| `cinetream-celular.apk` | Celulares y tablets con Android 6 o más nuevo | Abre la plataforma web del servidor (módulo `android/app`). |
 
-Se pueden instalar las dos en el mismo equipo. La app:
+### La app de la tele
+
+Está hecha para el control remoto, como las apps de las grandes plataformas:
+
+- **Ingreso con código:** la tele muestra un código de 6 letras; se escribe en el celular (`/activar.html`) y listo.
+- **Inicio:** portada grande que cambia según la película marcada y filas de Seguir viendo, Recién agregadas, Destacadas,
+  Plus y por género. Afiches con su portada o, si no tiene, con los colores de la película.
+- **Ficha:** datos, sinopsis, Reproducir / Seguir (con lo que falta) / Desde el principio y «Más como esta».
+  Los títulos Plus muestran el candado en el plan Gratis.
+- **Reproductor nativo** (ExoPlayer): MP4, HLS y videos de R2 con la sesión de la cuenta; adelantar y atrasar 10 s con
+  las flechas; recuerda por dónde ibas. Los videos de Byse y otros reproductores se abren adentro de la app.
+- **Publicidad** del plan Gratis antes de la película (imagen, texto o video, con «Saltar») y **límite de pantallas**:
+  si se pasó, muestra en qué equipos se está mirando y deja cortar uno.
+- **Buscar** y **Ajustes** (cuenta, cerrar sesión, borrar «Seguir viendo», versión).
+
+Usa el mismo servidor que la web (por defecto el de Render, en `android/gradle.properties`) y se instala **encima** de la
+app de tele anterior (mismo identificador y firma).
+
+Tiene pruebas de pantalla automáticas (Robolectric + Roborazzi, sin emulador) que entran con código, recorren inicio,
+búsqueda, ficha y ajustes, y prueban el límite de pantallas contra un servidor de Cinetream:
+
+```bash
+cd android
+./gradlew :tv:assembleRelease          # el APK queda en tv/build/outputs/apk/release/
+CINETREAM_PRUEBA_SERVIDOR=http://127.0.0.1:3500 CINETREAM_PRUEBA_SESION=<cookie> \
+CINETREAM_PRUEBA_CAPTURAS=capturas ./gradlew :tv:testDebugUnitTest
+```
+
+### La app del celular
 
 - Abre la plataforma del servidor de Cinetream. **La primera vez**, tocá **Buscar en mi wifi** y encuentra sola la PC
   donde corre Cinetream; también se puede escribir la dirección (por ejemplo `192.168.0.10:3500` o `cine.tudominio.com`).
@@ -260,8 +288,8 @@ Se pueden instalar las dos en el mismo equipo. La app:
 
   ```bash
   cd android
-  ./compilar.sh                              # la app pregunta o busca el servidor
-  ./compilar.sh https://cine.tudominio.com   # la app abre directo tu servidor
+  ./compilar.sh                              # usa el servidor de gradle.properties
+  ./compilar.sh https://cine.tudominio.com   # las apps abren directo tu servidor
   ```
 
   Los APK quedan en `descargas/` y se ofrecen desde **http://tu-PC:3500/descargar.html** (también hay un botón en Ajustes).
