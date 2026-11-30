@@ -29,7 +29,6 @@ data class Pelicula(
     val plus: Boolean,
     val bloqueada: Boolean,
     val alta: Long,
-    val sinVentanas: Boolean = false, // reproductor de Byse: sin ventanas ni redirecciones de publicidad
 ) {
     val sePuedeVer get() = !bloqueada && (video != null || embed != null)
 }
@@ -133,7 +132,6 @@ class Api(contexto: Context) {
         plus = o.optBoolean("plus"),
         bloqueada = o.optBoolean("bloqueada"),
         alta = o.optLong("alta"),
-        sinVentanas = o.optBoolean("sinVentanas"),
     )
 
     private fun colores(a: JSONArray?): Pair<Long, Long> {

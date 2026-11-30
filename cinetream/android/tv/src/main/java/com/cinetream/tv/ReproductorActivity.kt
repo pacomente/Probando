@@ -222,12 +222,11 @@ class ReproductorActivity : ComponentActivity() {
                         if (duracion > 0) this@ReproductorActivity.progreso.guardar(idPelicula, segundos.toLong(), duracion.toLong())
                     }
                 }, "Cinetream")
-                val sandbox = if (intent.getBooleanExtra("sinVentanas", false)) " sandbox=\"allow-same-origin allow-scripts allow-presentation\"" else ""
                 // Se carga dentro de una página propia (con la dirección del servidor) para que el sitio sepa desde dónde se ve
                 val html = """
                     <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
                     <style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}</style></head>
-                    <body><iframe id="r" src="${embed.replace("\"", "&quot;")}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"$sandbox></iframe>
+                    <body><iframe id="r" src="${embed.replace("\"", "&quot;")}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     <script>
                       const marco = document.getElementById('r');
                       addEventListener('message', (e) => {

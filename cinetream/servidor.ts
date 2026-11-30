@@ -94,7 +94,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEGURIDAD });
       return res.end(JSON.stringify({ peliculas: lista.map(({ fuente, estado, videoOriginal, tamano, byse, ...p }) => (p.plus && !plus ? { ...p, video: null, embed: null, bloqueada: true }
         : p.video?.startsWith('r2:') ? { ...p, video: `r2/${p.id}` }
-          : byse && p.embed ? { ...p, embed: conMarca(alDominio(p.embed, byse, dominioByse), { logo: `${base}/icono-512.png`, portada: absoluta(p.portada) }), sinVentanas: true } : p)) }));
+          : byse && p.embed ? { ...p, embed: conMarca(alDominio(p.embed, byse, dominioByse), { logo: `${base}/icono-512.png`, portada: absoluta(p.portada) }) } : p)) }));
     }
     // Cuenta, planes, pagos y publicidad
     // Videos en Cloudflare R2: se reenvía a un link firmado que vence solo (el bucket no es público)
