@@ -56,6 +56,17 @@ const tablaPeliculas = coleccion<Pelicula>('peliculas', {
   inicial: () => PELICULAS.map((p, i) => limpiar({ ...p, estado: 'publicada', alta: Date.now() - (PELICULAS.length - i) * 60000 }) as Pelicula),
 });
 const catalogo = { peliculas: [...tablaPeliculas.todos()] };
+// Si el servidor se reinició mientras se importaba una película, quedaba «descargando» para siempre (y no se veía).
+// Al arrancar no hay ninguna descarga en curso: las que ya tienen su video quedan ocultas para revisarlas y publicarlas.
+{
+  let arreglos = 0;
+  for (const p of catalogo.peliculas) {
+    if (p.estado !== 'descargando') continue;
+    p.estado = p.video || p.embed ? 'oculta' : 'error';
+    arreglos++;
+  }
+  if (arreglos) { tablaPeliculas.guardar(catalogo.peliculas); console.log(`   Catálogo: ${arreglos} películas quedaron a medio importar (ahora ocultas o con error)`); }
+}
 
 export function guardarCatalogo() {
   try { tablaPeliculas.guardar(catalogo.peliculas); } catch (e) { console.error('No se pudo guardar el catálogo:', e.message); }

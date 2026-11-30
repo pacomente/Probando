@@ -712,6 +712,13 @@ function mostrarPanel() {
   cargar();
   cargarNegocio();
   api('/r2').then(aplicarR2).catch(() => {});
+  // Aviso grande si lo que se carga no queda guardado (o si la copia en Postgres está fallando)
+  api('/base').then((b) => {
+    $('#aviso-se-borra').hidden = !b.sinGuardar;
+    const pg = b.postgres;
+    $('#aviso-postgres').hidden = !(pg && pg.ultimoError);
+    if (pg && pg.ultimoError) $('#aviso-postgres').innerHTML = `<b>⚠ No se está pudiendo guardar en Postgres:</b> ${esc(pg.ultimoError)}. Se reintenta solo; revisá <code>DATABASE_URL</code> en Render.`;
+  }).catch(() => {});
 }
 
 // ---------- Secciones ----------
