@@ -417,7 +417,7 @@ export function abrirReproductor(contenedor, pelicula, { desde = 0, alGuardar, a
 
 // ---------- Películas con el reproductor de otro sitio (YouTube, Vimeo, Google Drive…) ----------
 // No hay archivo de video propio: se muestra el reproductor oficial de ese sitio dentro de Cinetream.
-export function abrirReproductorExterno(contenedor, pelicula, { alSalir }) {
+export function abrirReproductorExterno(contenedor, pelicula, { alSalir, alGuardar }) {
   const sitio = (() => { try { return new URL(pelicula.embed).hostname.replace(/^www\./, ''); } catch { return 'otro sitio'; } })();
   contenedor.innerHTML = `
     <div class="rep rep-externo">
@@ -436,6 +436,18 @@ export function abrirReproductorExterno(contenedor, pelicula, { alSalir }) {
   $('.rep-titulo span').textContent = `Reproductor de ${sitio}`;
   marco.title = pelicula.titulo;
   marco.addEventListener('load', () => contenedor.querySelector('.rep-cargando-externo')?.remove(), { once: true });
+
+  // El reproductor de Byse avisa por dónde va (mensajes «byse-progress»): así la película queda en «Seguir viendo».
+  // Solo se aceptan mensajes que vienen de este mismo marco.
+  let ultimo = { t: 0, d: 0 };
+  const alMensaje = (e) => {
+    if (e.source !== marco.contentWindow || e.data?.type !== 'byse-progress') return;
+    const t = Number(e.data.timestamp);
+    const d = Number(e.data.duration);
+    if (!Number.isFinite(t) || !Number.isFinite(d) || d <= 0) return;
+    if (Math.abs(t - ultimo.t) >= 5 || t >= d - 1) { ultimo = { t, d }; alGuardar?.(t, d); }
+  };
+  window.addEventListener('message', alMensaje);
   marco.src = pelicula.embed;
 
   // La barra de arriba se esconde sola; vuelve al mover el mouse o tocar arriba
@@ -471,6 +483,7 @@ export function abrirReproductorExterno(contenedor, pelicula, { alSalir }) {
     if (cerrado) return;
     cerrado = true;
     clearTimeout(temporizador);
+    window.removeEventListener('message', alMensaje);
     document.removeEventListener('keydown', tecla, true);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     contenedor.innerHTML = '';
