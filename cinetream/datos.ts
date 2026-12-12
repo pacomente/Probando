@@ -34,6 +34,7 @@ function limpiar(d: Record<string, any>): Omit<Pelicula, 'id' | 'alta'> & { id?:
     video: d.video ? texto(d.video, 2000) : null,
     // Reproductor de otro sitio (YouTube, Vimeo…): la película se ve con él, sin descargar nada
     embed: /^https?:\/\//i.test(d.embed || '') ? texto(d.embed, 2000) : null,
+    bloquearVentanas: Boolean(d.bloquearVentanas), // marco «sandbox» para el reproductor externo
     byse: /^[a-z0-9]{8,16}$/i.test(d.byse || '') ? d.byse : null, // código del video en tu cuenta de Byse
     portada: d.portada ? texto(d.portada, 2000) : null,
     colores: [color(d.colores?.[0], '#1c2030'), color(d.colores?.[1], '#ffb547')],

@@ -28,7 +28,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const VIDEOS_DIR = CARPETA_VIDEOS;
 const DESCARGAS_DIR = process.env.CARPETA_DESCARGAS || path.join(__dirname, 'descargas'); // APK de la app para Android
 // Si el APK no está en el servidor, se ofrece desde otro lado (por ejemplo las Releases de GitHub)
-const DESCARGAS_URL = (process.env.DESCARGAS_URL || '').replace(/\/$/, '');
+// Si no hay APK en la carpeta de descargas, se bajan de las Releases de GitHub (las compila GitHub en cada cambio)
+const DESCARGAS_URL = (process.env.DESCARGAS_URL || 'https://github.com/pacomente/Probando/releases/download/cinetream-app-main').replace(/\/$/, '');
 const ADMIN_DESDE_RED = process.env.ADMIN_DESDE_RED === '1';
 
 const TIPOS = {
@@ -155,15 +156,26 @@ const server = http.createServer(async (req, res) => {
       return await servirVideo(req, res, archivo);
     }
     if (url.pathname === '/api/descargas') {
-      // Qué APK hay para bajar: descargas/cinetream-celular.apk y descargas/cinetream-tele.apk
-      const apps = {};
+      // Qué APK hay para bajar: descargas/cinetream-celular.apk y descargas/cinetream-tele.apk, o las de GitHub.
+      // Siempre con una dirección corta de este servidor (/tele.apk), fácil de escribir en la tele con Downloader.
+      const apps: Record<string, { url: string; tamano?: number; fecha?: number } | null> = {};
       for (const tipo of ['celular', 'tele']) {
         const info = await stat(path.join(DESCARGAS_DIR, `cinetream-${tipo}.apk`)).catch(() => null);
-        apps[tipo] = info ? { url: `/descargas/cinetream-${tipo}.apk`, tamano: info.size, fecha: info.mtimeMs }
-          : DESCARGAS_URL ? { url: `${DESCARGAS_URL}/cinetream-${tipo}.apk` } : null;
+        apps[tipo] = info ? { url: `/${tipo}.apk`, tamano: info.size, fecha: info.mtimeMs } : DESCARGAS_URL ? { url: `/${tipo}.apk` } : null;
       }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEGURIDAD });
       return res.end(JSON.stringify(apps));
+    }
+    // Direcciones cortas: /tele.apk y /celular.apk (el archivo de este servidor o, si no está, el de GitHub)
+    const corta = url.pathname.match(/^\/(?:descargas\/cinetream-)?(celular|tele)\.apk$/);
+    if (corta) {
+      const local = path.join(DESCARGAS_DIR, `cinetream-${corta[1]}.apk`);
+      if (!(await stat(local).catch(() => null))) {
+        if (!DESCARGAS_URL) { res.writeHead(404, SEGURIDAD); return res.end(); }
+        res.writeHead(302, { Location: `${DESCARGAS_URL}/cinetream-${corta[1]}.apk`, 'Cache-Control': 'no-store', ...SEGURIDAD });
+        return res.end();
+      }
+      url.pathname = `/descargas/cinetream-${corta[1]}.apk`;
     }
     if (url.pathname.startsWith('/descargas/')) {
       const archivo = dentroDe(DESCARGAS_DIR, url.pathname.slice('/descargas/'.length));

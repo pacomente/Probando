@@ -128,7 +128,17 @@ function campos(d = {}) {
     <label class="ancho">Sinopsis<textarea name="sinopsis" rows="4" maxlength="1200">${esc(d.sinopsis)}</textarea></label>
     <label class="tilde"><input type="checkbox" name="destacada" ${d.destacada ? 'checked' : ''}> Destacada en la portada</label>
     <label class="tilde"><input type="checkbox" name="plus" ${d.plus ? 'checked' : ''}> Solo para suscriptores Plus</label>
-    ${d.publicar === undefined ? '' : `<label class="tilde"><input type="checkbox" name="publicar" ${d.publicar ? 'checked' : ''}> Publicar apenas esté lista</label>`}`;
+    ${d.publicar === undefined ? '' : `<label class="tilde"><input type="checkbox" name="publicar" ${d.publicar ? 'checked' : ''}> Publicar apenas esté lista</label>`}
+    ${d.embed ? campoBloqueo(d) : ''}`;
+}
+// Reproductor de otro sitio dentro de un marco «sandbox» (como el código <iframe sandbox="allow-same-origin allow-scripts">):
+// el video anda, pero el reproductor no puede abrir ventanas de publicidad ni llevar a otra página.
+function campoBloqueo(d) {
+  const esByse = Boolean(d.byse) || /byse/i.test(d.sitio || '');
+  return `<label class="tilde ancho"><input type="checkbox" name="bloquearVentanas" ${d.bloquearVentanas && !esByse ? 'checked' : ''} ${esByse ? 'disabled' : ''}>
+      <span><b>Bloquear ventanas de publicidad</b> (marco «sandbox»): el reproductor no puede abrir ventanas nuevas ni cambiar de página.
+      ${esByse ? '<br><span class="nota">Byse no lo permite: si se activa, muestra «Page not found» en lugar del video.</span>'
+    : '<br><span class="nota">Si el video no arranca o muestra un error, destildalo: algunos sitios no se dejan ver así.</span>'}</span></label>`;
 }
 function leerCampos(raiz) {
   const v = (n) => raiz.querySelector(`[name="${n}"]`);
@@ -145,6 +155,7 @@ function leerCampos(raiz) {
     destacada: v('destacada').checked,
     plus: v('plus').checked,
     ...(v('publicar') ? { publicar: v('publicar').checked } : {}),
+    ...(v('bloquearVentanas') ? { bloquearVentanas: v('bloquearVentanas').checked && !v('bloquearVentanas').disabled } : {}),
   };
 }
 
@@ -167,7 +178,18 @@ $('#link-form').addEventListener('submit', async (e) => {
   boton.disabled = true;
   boton.textContent = 'Buscando…';
   try {
-    mostrarAnalizado(await enviar('/analizar', 'POST', { url: $('#link-url').value }));
+    // También se puede pegar el código completo del reproductor (<iframe … src="…">): se toma el link de adentro,
+    // y si el código traía «sandbox» queda tildado «Bloquear ventanas de publicidad»
+    const pegado = $('#link-url').value.trim();
+    let link = pegado;
+    let conSandbox = false;
+    if (/<iframe/i.test(pegado)) {
+      const marco = new DOMParser().parseFromString(pegado, 'text/html').querySelector('iframe');
+      link = (marco?.getAttribute('src') || '').trim();
+      conSandbox = Boolean(marco?.hasAttribute('sandbox'));
+      if (!/^https?:\/\//i.test(link)) throw new Error('En ese código no hay un link de reproductor (el src del iframe).');
+    }
+    mostrarAnalizado(await enviar('/analizar', 'POST', { url: link }), { bloquearVentanas: conSandbox });
   } catch (err) {
     $('#link-error').textContent = err.message;
   } finally {
@@ -175,7 +197,7 @@ $('#link-form').addEventListener('submit', async (e) => {
     boton.textContent = 'Buscar';
   }
 });
-function mostrarAnalizado(datos) {
+function mostrarAnalizado(datos, { bloquearVentanas = false } = {}) {
   {
     analizado = datos;
     const fuente = { archive: 'Internet Archive', directo: 'Archivo de video', pagina: 'Página web', embed: `Reproductor de ${analizado.sitio}` }[analizado.tipo];
@@ -187,7 +209,7 @@ function mostrarAnalizado(datos) {
         <br>Revisá los datos antes de agregarla.`
       : `<b>${esc(fuente)}</b>${analizado.tamano ? ` · ${tamano(analizado.tamano)}` : ''}${analizado.formato ? ` · ${esc(analizado.formato)}` : ''}<br>Revisá los datos antes de agregarla.`;
     $('#link-alta .modo').hidden = conReproductor;
-    $('#link-campos').innerHTML = campos({ ...analizado, publicar: false });
+    $('#link-campos').innerHTML = campos({ ...analizado, publicar: false, embed: conReproductor ? analizado.embed : null, bloquearVentanas });
     $('#link-derechos').checked = false;
     $('#link-alta').hidden = false;
     $('#link-alta [name="titulo"]').focus();

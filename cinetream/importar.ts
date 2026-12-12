@@ -8,7 +8,7 @@
 import { createWriteStream } from 'node:fs';
 import { rename, rm } from 'node:fs/promises';
 import { once } from 'node:events';
-import { datosParaImportar } from './byse.ts';
+import { datosParaImportar, dominiosByse } from './byse.ts';
 import type { InfoImportada } from './tipos.ts';
 
 // Se puede cambiar para pruebas; en uso normal es Internet Archive
@@ -98,7 +98,7 @@ async function analizarReproductor(r: Reproductor, original: string): Promise<In
 
 // Byse (antes Filemoon): se usa su reproductor para insertar (/e/código)
 function codigoByse(u: URL): string | null {
-  const extra = [process.env.BYSE_REPRODUCTOR || '', ...(process.env.BYSE_DOMINIOS || '').split(',')]
+  const extra = [...dominiosByse(), ...(process.env.BYSE_DOMINIOS || '').split(',')]
     .map((d) => { try { return new URL(d.includes('//') ? d : `https://${d.trim()}`).hostname; } catch { return ''; } }).filter(Boolean);
   const h = u.hostname.replace(/^www\./, '');
   if (!/(^|\.)(byse|filemoon)\./i.test(h) && !extra.includes(h) && !extra.includes(u.hostname)) return null;

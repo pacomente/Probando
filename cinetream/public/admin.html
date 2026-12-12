@@ -95,9 +95,11 @@
         <p class="nota">Pegá el link de una película: <b>Internet Archive</b> (archive.org/details/…), un archivo de video (.mp4, .webm),
           un video de <b>YouTube, Vimeo, Dailymotion o Google Drive</b>, o cualquier página que tenga su propio reproductor.
           Cinetream trae la información y la portada. Los videos de YouTube y de páginas con reproductor se ven con ese reproductor,
-          dentro de Cinetream, sin descargarse. Netflix, Disney+ y otras plataformas pagas no se pueden.</p>
+          dentro de Cinetream, sin descargarse. Netflix, Disney+ y otras plataformas pagas no se pueden.
+          También podés pegar el <b>código del reproductor</b> (<code>&lt;iframe … src="…"&gt;</code>): si trae <code>sandbox</code>,
+          queda activado el bloqueo de ventanas de publicidad.</p>
         <form class="buscar-link" id="link-form">
-          <input id="link-url" type="url" placeholder="https://archive.org/details/nosferatu" required>
+          <input id="link-url" type="text" inputmode="url" placeholder="Link (https://archive.org/details/…) o el código &lt;iframe …&gt; del reproductor" required>
           <button class="btn principal" id="link-buscar">Buscar</button>
         </form>
         <p class="error" id="link-error" role="alert"></p>

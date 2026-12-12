@@ -21,6 +21,7 @@ export interface Pelicula {
   video: string | null;
   /** Reproductor de otro sitio (YouTube, Vimeo, Byse…) */
   embed: string | null;
+  bloquearVentanas?: boolean; // reproductor externo en marco «sandbox»: sin ventanas ni redirecciones
   /** Código del video en la cuenta de Byse */
   byse: string | null;
   portada: string | null;

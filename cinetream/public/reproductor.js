@@ -448,6 +448,8 @@ export function abrirReproductorExterno(contenedor, pelicula, { alSalir, alGuard
     if (Math.abs(t - ultimo.t) >= 5 || t >= d - 1) { ultimo = { t, d }; alGuardar?.(t, d); }
   };
   window.addEventListener('message', alMensaje);
+  // Opción del administrador: marco «sandbox» (el reproductor no puede abrir ventanas ni cambiar de página)
+  if (pelicula.bloquearVentanas) marco.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-presentation');
   marco.src = pelicula.embed;
 
   // La barra de arriba se esconde sola; vuelve al mover el mouse o tocar arriba

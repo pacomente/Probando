@@ -60,6 +60,12 @@ async function dominioReproductor(): Promise<string> {
 }
 const REPRODUCTOR_POR_DEFECTO = 'https://fpgvjbo5k8c8rd.org';
 
+/** Dominios del reproductor de Byse que ya se conocen (para reconocer los links pegados como videos de Byse). */
+export function dominiosByse(): string[] {
+  return [REPRODUCTOR_POR_DEFECTO, dominio.valor, cfg().reproductor]
+    .map((d) => { try { return d ? new URL(d).hostname : ''; } catch { return ''; } }).filter(Boolean);
+}
+
 /** Dominio vigente del reproductor de Byse (cambia cada tanto; se pregunta como mucho una vez por hora). */
 export const dominioActual = (): Promise<string> => dominioReproductor();
 
