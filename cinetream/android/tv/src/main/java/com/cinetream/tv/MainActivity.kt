@@ -106,6 +106,7 @@ private fun App(api: Api, progreso: Progreso) {
             putExtra("titulo", p.titulo)
             putExtra("video", api.absoluta(p.video))
             putExtra("embed", p.embed)
+            putExtra("bloquearVentanas", p.bloquearVentanas)
             putExtra("desde", desde)
             putExtra("anuncios", cuenta?.anuncios ?: true)
         })
