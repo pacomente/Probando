@@ -4,9 +4,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- App para la tele: se maneja con el control remoto, no necesita pantalla táctil -->
-    <uses-feature android:name="android.software.leanback" android:required="true" />
+    <!-- App para la tele: se maneja con el control remoto, no necesita pantalla táctil.
+         Nada es obligatorio: muchas teles y TV Box con Android (sin certificación de Google) no declaran «leanback»
+         y, si se lo exige, el instalador rechaza la app («App no instalada»). -->
+    <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -26,6 +29,11 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- También en el menú de apps de las teles y TV Box que no usan el inicio de Android TV -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
