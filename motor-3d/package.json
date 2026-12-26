@@ -1,0 +1,13 @@
+{
+  "name": "motor-3d",
+  "version": "0.1.0",
+  "description": "Motor y editor de juegos 3D en el navegador (PC y móvil), con Three.js.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

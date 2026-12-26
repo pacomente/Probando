@@ -10,5 +10,8 @@ if ! ollama show "$MODEL" > /dev/null 2>&1; then
   ollama pull "$MODEL"
 fi
 
+# Motor 3D (puerto 3700): servidor estático, arranca en segundo plano
+(cd "$(dirname "$0")/../motor-3d" && nohup setsid npm start > /tmp/motor-3d.log 2>&1 &)
+
 cd "$(dirname "$0")/../mi-ia"
 exec npm start
